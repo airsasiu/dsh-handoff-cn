@@ -1,0 +1,37 @@
+{
+  "name": "@local/dsh-handoff-cn",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Chinese session handoff with mode selection, project-document checks, and independent work groups: /handoff writes a Chinese brief, creates a continuation session in the same workspace, and keeps the original and derived sessions together with a switchable grouped sidebar view.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "work-groups.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

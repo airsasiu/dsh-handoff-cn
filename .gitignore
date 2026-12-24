@@ -1,0 +1,12 @@
+# 本地会话、工作区数据及个人回归脚本
+.dsh/
+scripts/test-render.mjs
+*.jsonl
+*.zstd
+work-groups.json
+.env*
+*.log
+node_modules/
+*.tgz
+.DS_Store
+Thumbs.db
