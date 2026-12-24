@@ -2,6 +2,15 @@
   "name": "@local/dsh-handoff-cn",
   "version": "0.5.0",
   "private": true,
+  "license": "MIT",
+  "author": "airsasiu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/airsasiu/dsh-handoff-cn.git"
+  },
+  "homepage": "https://github.com/airsasiu/dsh-handoff-cn#readme",
+  "bugs": "https://github.com/airsasiu/dsh-handoff-cn/issues",
+  "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "session-handoff", "session-management"],
   "type": "module",
   "description": "Chinese session handoff with mode selection, project-document checks, and independent work groups: /handoff writes a Chinese brief, creates a continuation session in the same workspace, and keeps the original and derived sessions together with a switchable grouped sidebar view.",
   "exports": {
@@ -16,6 +25,8 @@
     "client.js",
     "cordis.patch.yml",
     "README.md",
+    "docs/guide.md",
+    "LICENSE",
     "locale/*.json",
     "icon.svg"
   ],
