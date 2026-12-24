@@ -1,5 +1,6 @@
 // Offline checks of the client half: view switching, pure grouped model, hint, and render paths.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 const storage = new Map()
 const localStorageMock = {
@@ -15,6 +16,12 @@ globalThis.document = {
 }
 await import('../client.js')
 assert.ok(loaderEntry)
+const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+assert.equal(loaderEntry.id, manifest.name)
+for (const provider of ['api-session-controller', 'api-workspace-controller', 'client-locale',
+  'client-ui-slots', 'client-ui-sidebar', 'client-ui-conversation', 'client-ui-context-menu', 'client-ui-workspace']) {
+  assert.ok(manifest.dsh.client.inject.includes(`@deepseek-ai/dsh-${provider}`), `Missing provider: ${provider}`)
+}
 
 const hookState = { i: 0, values: [], refs: [], effects: [] }
 const ReactMock = {
@@ -32,7 +39,10 @@ const ReactMock = {
   useEffect(fn, deps) { const i = hookState.i++; hookState.effects[i] = { fn, deps } },
   useSyncExternalStore(subscribe, getSnapshot) { hookState.i++; return getSnapshot() },
 }
-const plugin = loaderEntry.factory(name => name === 'react' ? ReactMock : {})
+const plugin = loaderEntry.factory(name => {
+  assert.equal(name, 'react', `Unexpected browser module: ${name}`)
+  return ReactMock
+})
 assert.deepEqual(plugin.inject, ['slots', 'sessions', 'locale', 'uiWorkspace', 'contextMenus', 'workspaces'])
 assert.equal(typeof plugin.__testing.buildWorkGroupModel, 'function')
 

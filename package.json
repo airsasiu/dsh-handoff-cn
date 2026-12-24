@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-handoff-cn",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "license": "MIT",
   "author": "airsasiu",
@@ -25,6 +25,7 @@
     "client.js",
     "cordis.patch.yml",
     "README.md",
+    "README.en.md",
     "docs/guide.md",
     "LICENSE",
     "locale/*.json",
@@ -39,6 +40,10 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-context-menu",
         "@deepseek-ai/dsh-client-ui-workspace"

@@ -1,5 +1,7 @@
 # Handoff CN
 
+**简体中文** · [English](README.en.md)
+
 [![Version](https://img.shields.io/github/v/tag/airsasiu/dsh-handoff-cn?label=version&color=2563eb)](https://github.com/airsasiu/dsh-handoff-cn/tags)
 ![Tested with DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-475569)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16835d)](LICENSE)
@@ -49,6 +51,14 @@
 3. 核对路径并批准安装。DSH 会链接到该目录，**安装后请保留它**。确认侧栏底部出现视图切换入口，再用测试会话试一次 `/handoff`。
 
 如果提示缺少 `AGENTS.md` 或 `PROJECT_STATE.md`，可选择「仍然交接」。只有「先补齐项目文档」流程需要单独安装的 `project-init` 技能。
+
+## 启动报错：Failed to load plugins
+
+如果多个插件同时报 `missed the module table`，表示客户端加载时找不到所需模块。DSH 提供共享的 React 和内置客户端模块，**不要在插件目录安装 React 或复制 DSH 内置包**。
+
+1. 保存工作，完全退出并重新启动 DSH；浏览器用户重新加载页面。记录第一条错误和失败的插件名。
+2. 如果能打开插件管理器，单独停用 `@local/dsh-handoff-cn` 后重启对比。若恢复正常，再单独启用它，确认能否复现。不要删除配置或会话数据。
+3. 如果无法进入界面或仍然报错，请提供 DSH 完整版本、桌面版或 Web、操作系统、安装来源和脱敏后的首条启动错误。不要公开个人路径、会话内容或凭据。
 
 ## 数据与隐私
 
