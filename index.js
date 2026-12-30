@@ -11,13 +11,32 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import z from '@deepseek-ai/schemastery'
 import {
-  ROUTE_PREFIX, WorkGroupStore, handleRequest, parentSessionIdOf,
+  ROUTE_PREFIX, WorkGroupStore, handleRequest, parentSessionIdOf, rejectionFor, sendJson,
 } from './work-groups.js'
+import {
+  PREFERENCE_DEFAULTS, permissionLabelZh, readPreferences,
+} from './preferences.js'
 
 export { parentSessionIdOf } from './work-groups.js'
+export { PREFERENCE_DEFAULTS, readPreferences } from './preferences.js'
 
 export const name = 'handoff-cn'
+
+/**
+ * DSH projects this Config as the `handoff-cn` settings namespace. Every field
+ * is volatile: the Settings page edits it in place without reloading the
+ * plugin, and the Host reads the latest value through `config.field.get()`
+ * when `/handoff` runs. An unset field keeps the conservative default.
+ */
+export const Config = z.object({
+  modePolicy: z.string().volatile(),
+  modePreset: z.string().volatile(),
+  permissionPolicy: z.string().volatile(),
+  permissionPreset: z.string().volatile(),
+  docsPolicy: z.string().volatile(),
+})
 
 export const inject = [
   'agentPresets',
@@ -37,6 +56,7 @@ export const PROJECT_DOC_FILES = ['AGENTS.md', 'PROJECT_STATE.md']
 const DOCS_INIT = '先补齐项目文档'
 const DOCS_PROCEED = '仍然交接'
 const DOCS_CANCEL = '取消交接'
+const SETTINGS_ROUTE = '/handoff-cn/api/settings'
 const BUILTIN_PRESET_UI = {
   standard: {
     name: '标准模式',
@@ -505,7 +525,116 @@ async function chooseMode(ctx, invocation, current) {
   return { preset }
 }
 
-async function handoffNow(ctx, invocation, workGroups) {
+/** Read an optional Host service without making it a load-time dependency. */
+function optionalService(ctx, name) {
+  try {
+    if (typeof ctx.get === 'function') {
+      const value = ctx.get(name)
+      if (value !== undefined) return value
+    }
+  } catch { /* the service is unavailable in this composition */ }
+  return ctx[name]
+}
+
+function documentInitOutcome(agent, missing) {
+  agent.followup({
+    role: 'user',
+    id: randomUUID(),
+    content: [{ type: 'text', text: projectDocsInstruction(missing) }],
+    source: { kind: 'user' },
+  })
+  return {
+    kind: 'success',
+    text: `交接已暂停：当前工作区缺少 ${missing.join('、')}。已在当前会话中发起项目文档的检查与起草，请确认并写入后再重新输入 /handoff。本次没有创建新会话。`,
+  }
+}
+
+function permissionDisplayName(service, name) {
+  let hostName
+  try { hostName = service?.optionOf?.(name)?.name } catch { /* presentation is optional */ }
+  return permissionLabelZh(name, hostName)
+}
+
+/**
+ * Apply the chosen permission preset to the new live Session before its first
+ * prompt. `permissionPresets.set()` writes the documented preset/knob events
+ * and runs Auto's own admission check. Failure never blocks the handoff, and
+ * never silently broadens access: the new Session keeps DSH's default and the
+ * returned notice says so.
+ */
+function applyPermissionPreference(ctx, target, name) {
+  const service = optionalService(ctx, 'permissionPresets')
+  if (!service || typeof service.set !== 'function' || typeof service.current !== 'function') {
+    return { ok: false, message: '当前 DSH 没有提供权限预设服务，新会话保留其默认权限。' }
+  }
+  if (!name) return { ok: false, message: '未能确定要设置的权限，新会话保留其默认权限。' }
+  if (name === 'custom') {
+    return { ok: false, message: '来源会话使用自定义权限组合，无法自动继承；新会话保留其默认权限。' }
+  }
+  try {
+    service.set(target.session, name)
+    return { ok: true, name }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    return {
+      ok: false,
+      name,
+      message: `未能把新会话权限设为「${permissionDisplayName(service, name)}」：${reason}。新会话保留其默认权限。`,
+    }
+  }
+}
+
+function permissionText(ctx, permission, preferences) {
+  if (permission.ok) {
+    const origin = preferences.permissionPolicy === 'fixed' ? '按交接设置' : '继承自来源会话'
+    return `新会话权限：${permissionDisplayName(optionalService(ctx, 'permissionPresets'), permission.name)}（${origin}）。`
+  }
+  return `注意：${permission.message}可在新会话中用 /permission 调整。`
+}
+
+/**
+ * Options the Settings page needs: available Agent presets and permission
+ * presets. Each source degrades independently so one missing service does not
+ * hide the other selector.
+ */
+export async function preferenceOptions(ctx) {
+  const modes = []
+  const permissions = []
+  const notes = []
+  let defaultPermissionPreset = ''
+  try {
+    const choices = presetChoices(await ctx.agentPresets.list(), undefined)
+    for (const choice of choices) {
+      modes.push({ id: choice.id, name: choice.name, label: choice.label, description: choice.description })
+    }
+  } catch (error) {
+    console.warn('[handoff-cn] could not list Agent presets for settings', error)
+    notes.push('modes')
+  }
+  const service = optionalService(ctx, 'permissionPresets')
+  if (service && typeof service.catalog === 'function') {
+    try {
+      const catalog = service.catalog()
+      for (const option of Array.isArray(catalog?.options) ? catalog.options : []) {
+        if (!option || typeof option.value !== 'string' || !option.value) continue
+        permissions.push({
+          value: option.value,
+          name: option.name ?? '',
+          description: option.description ?? '',
+        })
+      }
+      defaultPermissionPreset = typeof catalog?.defaultPreset === 'string' ? catalog.defaultPreset : ''
+    } catch (error) {
+      console.warn('[handoff-cn] could not read permission presets for settings', error)
+      notes.push('permissions')
+    }
+  } else {
+    notes.push('permissions')
+  }
+  return { modes, permissions, defaultPermissionPreset, notes }
+}
+
+async function handoffNow(ctx, invocation, workGroups, preferences) {
   const agent = invocation.agent
   const sourceId = String(agent.session.id)
   let created
@@ -521,29 +650,61 @@ async function handoffNow(ctx, invocation, workGroups) {
 
     const projectDocs = await inspectProjectDocs(cwd)
     if (!projectDocs.complete) {
-      const response = await askHuman(ctx, invocation, projectDocsQuestion(projectDocs.missing))
-      if (!response.answered) return { kind: 'success', text: '已取消交接。' }
-      const { selected, custom } = answerFor(response.answer, 'projectDocs')
-      const choice = [...selected, custom].map(optionValue).find(value => [DOCS_INIT, DOCS_PROCEED, DOCS_CANCEL].includes(value))
-      if (choice === DOCS_INIT) {
-        agent.followup({
-          role: 'user',
-          id: randomUUID(),
-          content: [{ type: 'text', text: projectDocsInstruction(projectDocs.missing) }],
-          source: { kind: 'user' },
-        })
-        return {
-          kind: 'success',
-          text: `交接已暂停：当前工作区缺少 ${projectDocs.missing.join('、')}。已在当前会话中发起项目文档的检查与起草，请确认并写入后再重新输入 /handoff。本次没有创建新会话。`,
-        }
+      const missing = projectDocs.missing
+      // A saved preference answers this question without a card. "ask" keeps
+      // the original interactive flow for fresh installs and for users who
+      // deliberately want to decide per handoff.
+      if (preferences.docsPolicy === 'cancel') {
+        return { kind: 'success', text: `已取消交接：按交接设置，工作区缺少 ${missing.join('、')} 时不继续。` }
       }
-      if (choice !== DOCS_PROCEED) return { kind: 'success', text: '已取消交接。' }
+      if (preferences.docsPolicy === 'init') return documentInitOutcome(agent, missing)
+      if (preferences.docsPolicy !== 'proceed') {
+        const response = await askHuman(ctx, invocation, projectDocsQuestion(missing))
+        if (!response.answered) return { kind: 'success', text: '已取消交接。' }
+        const { selected, custom } = answerFor(response.answer, 'projectDocs')
+        const choice = [...selected, custom].map(optionValue).find(value => [DOCS_INIT, DOCS_PROCEED, DOCS_CANCEL].includes(value))
+        if (choice === DOCS_INIT) return documentInitOutcome(agent, missing)
+        if (choice !== DOCS_PROCEED) return { kind: 'success', text: '已取消交接。' }
+      }
     }
 
-    const selectedMode = await chooseMode(ctx, invocation, sourcePresetOf(ctx, agent))
-    if (selectedMode.cancelled) return { kind: 'success', text: '已取消交接。' }
-    if (selectedMode.error) return { kind: 'error', text: selectedMode.error }
-    const agentPreset = selectedMode.preset
+    const sourceMode = sourcePresetOf(ctx, agent)
+    let agentPreset
+    if (preferences.modePolicy === 'inherit') {
+      agentPreset = sourceMode
+    } else if (preferences.modePolicy === 'fixed') {
+      let presets
+      try {
+        presets = await ctx.agentPresets.list()
+      } catch (error) {
+        console.warn('[handoff-cn] could not verify the configured Agent preset', error)
+        return { kind: 'error', text: '无法读取可用模式，未能核对交接设置中的固定模式。请稍后重试，或在 设置 → 会话交接 中改为“每次交接时询问”。' }
+      }
+      const choices = presetChoices(presets, sourceMode)
+      if (!preferences.modePreset || !choices.some(choice => choice.id === preferences.modePreset)) {
+        return { kind: 'error', text: `交接设置中指定的模式「${preferences.modePreset || '未选择'}」当前不可用。请到 设置 → 会话交接 中更新该设置，或改为“每次交接时询问”。` }
+      }
+      agentPreset = preferences.modePreset
+    } else {
+      const selectedMode = await chooseMode(ctx, invocation, sourceMode)
+      if (selectedMode.cancelled) return { kind: 'success', text: '已取消交接。' }
+      if (selectedMode.error) return { kind: 'error', text: selectedMode.error }
+      agentPreset = selectedMode.preset
+    }
+
+    // Permission is not part of the new Session's header: DSH pins its own
+    // default when the Agent is created. Read the source's current preset now
+    // and apply it to the new live Session below, before the first prompt.
+    let desiredPermission
+    if (preferences.permissionPolicy === 'fixed' && preferences.permissionPreset) {
+      desiredPermission = preferences.permissionPreset
+    } else {
+      try {
+        desiredPermission = optionalService(ctx, 'permissionPresets')?.current?.(agent.session)
+      } catch (error) {
+        console.warn('[handoff-cn] could not read the source permission preset', error)
+      }
+    }
 
     const ancestors = await readAncestors(ctx, snapshot)
     const now = new Date()
@@ -564,6 +725,12 @@ async function handoffNow(ctx, invocation, workGroups) {
       if (!target) throw new Error('新会话没有返回 Agent')
 
       if (selection) target.model?.select?.(selection)
+
+      // Must happen before the brief follow-up is queued: that follow-up is
+      // the new Session's first turn, and its tools have to see the chosen
+      // permission from the start. A failure is reported, never fatal, and
+      // leaves DSH's more restrictive default in place.
+      const permission = applyPermissionPreference(ctx, target, desiredPermission)
 
       const sourceTitle = ctx.sessionTitle.get(agent.session)
       const title = nextTitle(sourceTitle?.title ?? '会话')
@@ -600,7 +767,7 @@ async function handoffNow(ctx, invocation, workGroups) {
 
       return {
         kind: 'success',
-        text: `交接会话已创建：${title}（${String(created.sessionId)}）。交接简报：${file}。请从左侧会话列表打开新会话继续；本会话保持原样。`,
+        text: `交接会话已创建：${title}（${String(created.sessionId)}）。${permissionText(ctx, permission, preferences)}交接简报：${file}。请从左侧会话列表打开新会话继续；本会话保持原样。`,
       }
     } catch (error) {
       try { await ctx.workspaceRegistry.archiveSession(created.sessionId) } catch { /* best effort */ }
@@ -613,7 +780,7 @@ async function handoffNow(ctx, invocation, workGroups) {
 
 const handoffFlights = new WeakMap()
 
-async function handoff(ctx, invocation, workGroups) {
+async function handoff(ctx, invocation, workGroups, preferences) {
   const key = String(invocation.agent?.session?.id ?? '')
   let flights = handoffFlights.get(ctx)
   if (!flights) {
@@ -625,20 +792,44 @@ async function handoff(ctx, invocation, workGroups) {
   }
   flights.add(key)
   try {
-    return await handoffNow(ctx, invocation, workGroups)
+    return await handoffNow(ctx, invocation, workGroups, preferences)
   } finally {
     flights.delete(key)
   }
 }
 
+/** Serve the Settings page's option catalog over the authenticated carrier. */
+async function servePreferenceOptions(ctx, req, res, connection) {
+  const rejection = rejectionFor(req, connection)
+  if (rejection !== undefined) {
+    sendJson(res, rejection, { ok: false, error: rejection === 401 ? 'unauthorized' : 'forbidden' })
+    return
+  }
+  const url = new URL(String(req.url || '/'), 'http://localhost')
+  if (url.pathname !== SETTINGS_ROUTE) {
+    sendJson(res, 404, { ok: false, error: 'not-found' })
+    return
+  }
+  if (req.method !== 'GET') {
+    sendJson(res, 405, { ok: false, error: 'method-not-allowed' })
+    return
+  }
+  try {
+    sendJson(res, 200, { ok: true, options: await preferenceOptions(ctx), defaults: PREFERENCE_DEFAULTS })
+  } catch (error) {
+    console.warn('[handoff-cn] settings option request failed', error)
+    sendJson(res, 500, { ok: false, error: 'internal' })
+  }
+}
+
 /** Host plugin entry. Registers the single `/handoff` slash command. */
-export function apply(ctx) {
+export function apply(ctx, config = {}) {
   const workGroups = new WorkGroupStore()
   ctx.commands.register({
     name: 'handoff',
-    description: '先检查项目文档并选择新会话模式，再把当前会话交接给同工作区的新会话',
+    description: '检查项目文档与交接设置，再把当前会话交接给同工作区的新会话（模式、权限可在设置中预选）',
     input: { hint: '（无需参数）' },
-    handler: invocation => handoff(ctx, invocation, workGroups),
+    handler: invocation => handoff(ctx, invocation, workGroups, readPreferences(config)),
   })
 
   // The browser view reads and mutates this plugin-owned registry over the
@@ -660,7 +851,22 @@ export function apply(ctx) {
         })
       },
     })
-    return () => disposer()
+    const settingsDisposer = child.webServer.register({
+      kind: 'prefix',
+      path: SETTINGS_ROUTE,
+      handler: (req, res) => {
+        servePreferenceOptions(ctx, req, res, ctx.get('connection')).catch((error) => {
+          console.warn('[handoff-cn] settings request failed', error)
+          try {
+            if (!res.headersSent) sendJson(res, 500, { ok: false, error: 'internal' })
+          } catch { /* response already gone */ }
+        })
+      },
+    })
+    return () => {
+      disposer()
+      settingsDisposer()
+    }
   })
 }
 
@@ -668,4 +874,5 @@ export function apply(ctx) {
 export const __testing = {
   collectTurns, renderBrief, nextTitle, sourcePresetOf, clip, handoffInstruction, parentSessionIdOf,
   inspectProjectDocs, presetChoices, selectedPresetId, projectDocsQuestion, projectDocsInstruction,
+  PREFERENCE_DEFAULTS, readPreferences, preferenceOptions, applyPermissionPreference, permissionLabelZh,
 }

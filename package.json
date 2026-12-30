@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-handoff-cn",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "license": "MIT",
   "author": "airsasiu",
@@ -12,7 +12,7 @@
   "bugs": "https://github.com/airsasiu/dsh-handoff-cn/issues",
   "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "session-handoff", "session-management"],
   "type": "module",
-  "description": "Chinese session handoff with mode selection, project-document checks, and independent work groups: /handoff writes a Chinese brief, creates a continuation session in the same workspace, and keeps the original and derived sessions together with a switchable grouped sidebar view.",
+  "description": "Chinese session handoff with configurable mode, permission inheritance, project-document checks, and independent work groups: /handoff writes a Chinese brief, creates a continuation session in the same workspace, and keeps the original and derived sessions together with a switchable grouped sidebar view.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -22,8 +22,11 @@
   "files": [
     "index.js",
     "work-groups.js",
+    "preferences.js",
     "client.js",
     "cordis.patch.yml",
+    ".npmrc",
+    "pnpm-lock.yaml",
     "README.md",
     "README.en.md",
     "docs/guide.md",
@@ -49,5 +52,8 @@
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "~3.21.0"
   }
 }

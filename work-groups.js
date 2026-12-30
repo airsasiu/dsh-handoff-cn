@@ -551,7 +551,7 @@ export class WorkGroupStore {
   }
 }
 
-function sendJson(res, status, value) {
+export function sendJson(res, status, value) {
   const body = JSON.stringify(value)
   res.statusCode = status
   res.setHeader('content-type', 'application/json; charset=utf-8')
@@ -590,7 +590,7 @@ function hostnameOf(hostHeader) {
 }
 
 /** Use the same cookie/host fence as DSH's own routes, with a loopback fallback. */
-function rejectionFor(req, connection) {
+export function rejectionFor(req, connection) {
   if (connection && typeof connection.requestRejection === 'function') {
     try { return connection.requestRejection(req) } catch { return 500 }
   }

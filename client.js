@@ -177,6 +177,122 @@ window.__ModuleLoader__.load({
       'menu.confirm': 'Remove “{name}” from the list? Folder assignments will be cleared. Files and session logs will not be deleted.',
       'menu.finishing': 'Session created but not filed: {message}',
     })
+    Object.assign(DICTS.zh, {
+      'settings.nav': '会话交接',
+      'settings.title': '会话交接',
+      'settings.intro': '这些偏好只影响以后用 /handoff 创建的新会话，不会修改已有会话。更改会立即保存，并在下次交接时生效。',
+      'settings.loading': '正在加载…',
+      'settings.unavailable': '无法读取交接设置：当前 DSH 没有为 handoff-cn 提供插件配置。请确认插件已重新加载。',
+      'settings.optionsFailed': '加载可选模式或权限失败：{message}',
+      'settings.retry': '重试',
+      'settings.notWritable': '当前设置是只读的，无法在这里修改。',
+      'settings.saving': '正在保存…',
+      'settings.saved': '已保存，将在下次交接时生效。',
+      'settings.saveRefused': '保存被 DSH 拒绝，已恢复为当前有效值。',
+      'settings.saveFailed': '保存失败：{message}',
+      'settings.mode.title': '新会话模式',
+      'settings.mode.hint': '决定 /handoff 创建的新会话使用哪个 Agent 模式。',
+      'settings.mode.ask': '每次交接时询问',
+      'settings.mode.ask.desc': '交接时弹出模式选择卡片；来源会话当前的模式排在第一位并默认选中。',
+      'settings.mode.inherit': '继承来源会话当前模式',
+      'settings.mode.inherit.desc': '直接沿用来源会话现在使用的模式（包括你中途切换过的模式），不再询问。',
+      'settings.mode.fixed': '固定使用以下模式',
+      'settings.mode.fixed.desc': '每次交接都使用下方选定的模式，不再询问。',
+      'settings.mode.select': '固定使用的模式',
+      'settings.mode.unavailable': '无法读取可用模式；目前只能选择“每次询问”或“继承”。',
+      'settings.mode.missing': '已保存的模式「{name}」当前不可用，请重新选择。',
+      'settings.permission.title': '新会话权限',
+      'settings.permission.hint': '决定新会话的沙箱与审查策略。权限会在首轮对话开始前应用到新会话。',
+      'settings.permission.inherit': '继承来源会话当前权限',
+      'settings.permission.inherit.desc': '沿用来源会话当前生效的权限预设，包括你手动切到的自动审查；自定义组合无法自动继承。',
+      'settings.permission.fixed': '固定使用以下权限',
+      'settings.permission.fixed.desc': '每次交接都把新会话设为下方选定的权限，包括自动审查。',
+      'settings.permission.select': '固定使用的权限',
+      'settings.permission.unavailable': '无法读取权限预设列表；目前只能继承来源会话或使用 DSH 默认权限。',
+      'settings.permission.customMissing': '已保存的权限「{name}」当前不可用，请重新选择。',
+      'settings.permission.readOnly': '仅可查看',
+      'settings.permission.workspaceWrite': '工作区内修改',
+      'settings.permission.fullAccess': '完全权限',
+      'settings.permission.auto': '自动审查',
+      'settings.permission.autoDetail': '无沙箱运行；每次原生工具调用和 PTC 内层调用前，由同一模型进行实验性审查。审查拒绝的调用由你批准或拒绝，并会消耗额外 token。',
+      'settings.permission.fullDetail': '减少确认步骤，可直接执行文件修改、外部命令等敏感操作。',
+      'settings.docs.title': '缺少项目文档时',
+      'settings.docs.hint': '工作区根目录缺少 AGENTS.md 或 PROJECT_STATE.md 时的处理方式。文档齐全时不会询问，也不受这里影响。',
+      'settings.docs.ask': '每次交接时询问',
+      'settings.docs.ask.desc': '保持现状：由你选择先补齐文档、仍然交接或取消。',
+      'settings.docs.init': '先补齐项目文档',
+      'settings.docs.init.desc': '暂停交接，在当前会话启动 project-init 流程；草稿仍由你确认后才写入。',
+      'settings.docs.proceed': '仍然交接',
+      'settings.docs.proceed.desc': '不创建缺失文件，直接交接；简报中会注明缺少哪些文档。',
+      'settings.docs.cancel': '取消交接',
+      'settings.docs.cancel.desc': '文档缺失时不创建新会话。',
+      'settings.confirm.autoTitle': '确认在交接设置中启用自动审查？',
+      'settings.confirm.autoDesc': '启用后，以后用 /handoff 创建的新会话会自动采用自动审查，不再逐个确认。自动审查不使用沙箱：每次原生工具调用和 PTC 内层调用前，由与当前 agent 相同的模型审查；它仍属实验性，可能误放行或误拒绝，并会消耗额外 token。被拒绝的调用由你批准或拒绝。',
+      'settings.confirm.fullTitle': '确认在交接设置中固定为完全权限？',
+      'settings.confirm.fullDesc': '启用后，以后用 /handoff 创建的新会话都会以完全权限开始，减少确认步骤，并可直接执行文件修改、外部命令等敏感操作。仅建议在你信任后续任务时使用。',
+      'settings.confirm.ack': '我已了解这些风险，并愿意继续',
+      'settings.confirm.cancel': '取消',
+      'settings.confirm.auto': '启用自动审查',
+      'settings.confirm.full': '启用完全权限',
+    })
+    Object.assign(DICTS.en, {
+      'settings.nav': 'Session handoff',
+      'settings.title': 'Session handoff',
+      'settings.intro': 'These preferences only affect sessions created later by /handoff, never existing sessions. Changes save immediately and apply to the next handoff.',
+      'settings.loading': 'Loading…',
+      'settings.unavailable': 'Cannot read handoff settings: this DSH profile does not serve plugin configuration for handoff-cn. Check that the plugin reloaded.',
+      'settings.optionsFailed': 'Could not load available modes or permission presets: {message}',
+      'settings.retry': 'Retry',
+      'settings.notWritable': 'These settings are read-only here.',
+      'settings.saving': 'Saving…',
+      'settings.saved': 'Saved. Applies to the next handoff.',
+      'settings.saveRefused': 'DSH refused the write; the effective value was restored.',
+      'settings.saveFailed': 'Could not save: {message}',
+      'settings.mode.title': 'New session mode',
+      'settings.mode.hint': 'Which agent mode /handoff uses for the new session.',
+      'settings.mode.ask': 'Ask on every handoff',
+      'settings.mode.ask.desc': 'Show the mode card during handoff; the source session’s current mode comes first and is preselected.',
+      'settings.mode.inherit': 'Inherit the source session’s current mode',
+      'settings.mode.inherit.desc': 'Reuse the mode the source session uses now, including one you switched to mid-session, without asking.',
+      'settings.mode.fixed': 'Always use this mode',
+      'settings.mode.fixed.desc': 'Use the selected mode for every handoff without asking.',
+      'settings.mode.select': 'Fixed mode',
+      'settings.mode.unavailable': 'Available modes could not be read; only “Ask” and “Inherit” can be selected right now.',
+      'settings.mode.missing': 'The saved mode “{name}” is unavailable right now. Choose another one.',
+      'settings.permission.title': 'New session permission',
+      'settings.permission.hint': 'The sandbox and review policy for the new session. Applied before its first turn.',
+      'settings.permission.inherit': 'Inherit the source session’s current permission',
+      'settings.permission.inherit.desc': 'Reuse the permission preset in effect in the source session, including Auto review after a manual switch; custom combinations cannot be inherited automatically.',
+      'settings.permission.fixed': 'Always use this permission',
+      'settings.permission.fixed.desc': 'Set every new handoff session to the selected permission, including Auto review.',
+      'settings.permission.select': 'Fixed permission',
+      'settings.permission.unavailable': 'Permission presets could not be read; only inheriting or the DSH default is available.',
+      'settings.permission.customMissing': 'The saved permission “{name}” is unavailable right now. Choose another one.',
+      'settings.permission.readOnly': 'Read Only',
+      'settings.permission.workspaceWrite': 'Workspace Write',
+      'settings.permission.fullAccess': 'Full access',
+      'settings.permission.auto': 'Auto review',
+      'settings.permission.autoDetail': 'Runs without a sandbox; an experimental same-model review precedes every native tool call and PTC inner call. Calls it denies are yours to approve or reject, and it uses additional tokens.',
+      'settings.permission.fullDetail': 'Reduces confirmation steps and allows sensitive operations such as file changes and external commands directly.',
+      'settings.docs.title': 'When project documents are missing',
+      'settings.docs.hint': 'What to do when the workspace root lacks AGENTS.md or PROJECT_STATE.md. Nothing is asked when both exist, and this setting does not affect that case.',
+      'settings.docs.ask': 'Ask on every handoff',
+      'settings.docs.ask.desc': 'Keep the current behavior: you choose whether to fill in the documents, continue, or cancel.',
+      'settings.docs.init': 'Fill in project documents first',
+      'settings.docs.init.desc': 'Pause the handoff and start project-init in the source session; drafts are still written only after your confirmation.',
+      'settings.docs.proceed': 'Hand off anyway',
+      'settings.docs.proceed.desc': 'Do not create missing files; hand off and note the missing documents in the brief.',
+      'settings.docs.cancel': 'Cancel the handoff',
+      'settings.docs.cancel.desc': 'Create no new session while documents are missing.',
+      'settings.confirm.autoTitle': 'Enable Auto review in your handoff settings?',
+      'settings.confirm.autoDesc': 'Future sessions created by /handoff will automatically start with Auto review, without a per-session confirmation. Auto review runs without a sandbox: the same model as the current agent reviews every native tool call and PTC inner call. It is experimental, can falsely allow or deny actions, and uses additional tokens. You approve or reject each call it denies.',
+      'settings.confirm.fullTitle': 'Fix handoffs to Full access?',
+      'settings.confirm.fullDesc': 'Future sessions created by /handoff will start with Full access, reducing confirmation steps and allowing file changes, external commands, and other sensitive operations directly. Use it only when you trust subsequent tasks.',
+      'settings.confirm.ack': 'I understand the risks and want to continue',
+      'settings.confirm.cancel': 'Cancel',
+      'settings.confirm.auto': 'Enable Auto review',
+      'settings.confirm.full': 'Enable Full access',
+    })
     const STYLES = `
 .wg-snippet { font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wg-pin { color: var(--dsw-alias-brand-primary); flex: none; font-size: 12px; line-height: 20px; }
@@ -273,6 +389,40 @@ window.__ModuleLoader__.load({
 .wg-toggle-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wg-toggle-rail { flex: none; width: 36px; height: 36px; margin: 3px 0; padding: 0; justify-content: center; border-radius: 8px; }
 .wg-toggle-rail .wg-toggle-label { display: none; }
+.hc-settings { display: flex; flex-direction: column; gap: 24px; width: 100%; min-width: 0; padding: 8px 0; box-sizing: border-box; color: var(--dsw-alias-label-primary); font-family: var(--dsw-font-family, system-ui, sans-serif); }
+.hc-title { margin: 0 0 -4px; font-size: 18px; line-height: 28px; font-weight: 500; }
+.hc-intro { margin: -8px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.hc-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hc-group-title { margin: 0; font-size: 13px; line-height: 22px; font-weight: 500; }
+.hc-card { min-width: 0; padding: 0 16px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-settings-card-fill); }
+.hc-option { display: flex; align-items: flex-start; gap: 10px; padding: 14px 0; cursor: pointer; }
+.hc-option + .hc-option { border-top: 0.5px solid var(--dsw-alias-border-l2); }
+.hc-option input[type=radio] { flex: none; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; }
+.hc-option input[type=radio]:disabled { cursor: default; }
+.hc-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hc-option-label { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); }
+.hc-option-desc { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.hc-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent); color: var(--dsw-alias-state-warn-primary); font-size: 10px; font-weight: 600; line-height: 16px; vertical-align: 1px; }
+.hc-subselect { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px 26px; min-width: 0; }
+.hc-select { max-width: 100%; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md, 8px); outline: none; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; cursor: pointer; }
+.hc-select:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.hc-select:disabled { opacity: .55; cursor: default; }
+.hc-status { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.hc-status-error { color: var(--dsw-alias-state-error-primary); }
+.hc-status-warn { color: var(--dsw-alias-state-warn-primary); }
+.hc-status-ok { color: var(--dsw-alias-state-success-primary); }
+.hc-confirm { margin: 0 0 14px 26px; padding: 14px 16px; border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); border-radius: var(--dsw-radius-lg, 12px); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, var(--dsw-alias-bg-layer-1)); }
+.hc-confirm-title { margin: 0 0 6px; font-size: 14px; line-height: 22px; font-weight: 600; }
+.hc-confirm-desc { margin: 0 0 12px; font-size: 12px; line-height: 19px; color: var(--dsw-alias-label-secondary); }
+.hc-confirm-check { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; font-size: 13px; line-height: 20px; cursor: pointer; }
+.hc-confirm-check input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; }
+.hc-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hc-button { height: 32px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; cursor: pointer; }
+.hc-button:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent)); }
+.hc-button:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }
+.hc-button:disabled { opacity: .45; cursor: default; }
+.hc-button-primary { border-color: transparent; background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); font-weight: 500; }
+.hc-button-primary:hover:not(:disabled) { background: var(--dsw-alias-brand-primary); filter: brightness(.94); }
 `
 
     function limitsFor(windowTokens) {
@@ -1503,11 +1653,348 @@ window.__ModuleLoader__.load({
         h('div', { className: 'wg-scroll', ref: scroller ? scroller.bindScrollerRef : undefined }, content))
     }
 
+    const SETTINGS_NAMESPACE = 'handoff-cn'
+    const SETTINGS_OPTIONS_URL = '/handoff-cn/api/settings'
+    const SETTINGS_DEFAULTS = Object.freeze({
+      modePolicy: 'ask', modePreset: '', permissionPolicy: 'inherit', permissionPreset: '', docsPolicy: 'ask',
+    })
+    const DANGEROUS_PERMISSIONS = new Set(['auto', 'danger-full-access'])
+    const EMPTY_SETTINGS_OPTIONS = Object.freeze({ status: 'loading', modes: [], permissions: [], notes: [], error: '' })
+
+    function normalizeSettings(value) {
+      const source = value && typeof value === 'object' ? value : {}
+      const text = key => typeof source[key] === 'string' ? source[key].trim() : ''
+      const modePolicy = text('modePolicy')
+      const permissionPolicy = text('permissionPolicy')
+      const docsPolicy = text('docsPolicy')
+      return {
+        modePolicy: ['ask', 'inherit', 'fixed'].includes(modePolicy) ? modePolicy : SETTINGS_DEFAULTS.modePolicy,
+        modePreset: text('modePreset'),
+        permissionPolicy: ['inherit', 'fixed'].includes(permissionPolicy) ? permissionPolicy : SETTINGS_DEFAULTS.permissionPolicy,
+        permissionPreset: text('permissionPreset'),
+        docsPolicy: ['ask', 'init', 'proceed', 'cancel'].includes(docsPolicy) ? docsPolicy : SETTINGS_DEFAULTS.docsPolicy,
+      }
+    }
+
+    function permissionTitle(t, value, hostName) {
+      if (value === 'read-only') return t('settings.permission.readOnly')
+      if (value === 'workspace-write') return t('settings.permission.workspaceWrite')
+      if (value === 'danger-full-access') return t('settings.permission.fullAccess')
+      if (value === 'auto') return t('settings.permission.auto')
+      const supplied = typeof hostName === 'string' ? hostName.trim() : ''
+      return supplied || String(value || '')
+    }
+
+    function permissionDetail(t, value, hostOption) {
+      if (value === 'auto') return t('settings.permission.autoDetail')
+      if (value === 'danger-full-access') return t('settings.permission.fullDetail')
+      return hostOption && typeof hostOption.description === 'string' ? hostOption.description : ''
+    }
+
+    /**
+     * The handoff settings page. Values come from the Host-projected
+     * `handoff-cn` Config namespace via configForms; writes there persist in
+     * the user's DSH settings and take effect immediately on the Host's
+     * volatile Config handles. Available modes and permission presets come
+     * from the plugin's authenticated options endpoint.
+     */
+    function makeSettingsPage(form) {
+      const subscribe = listener => form.subscribe(listener)
+      const getSnapshot = () => form.getSnapshot()
+      return function HandoffSettingsPage(props) {
+        const rawT = typeof props.t === 'function' ? props.t : fallbackTranslate
+        const t = (key, vars) => interpolate(rawT(key, vars), vars)
+        const snapshot = useSyncExternalStore(subscribe, getSnapshot)
+        const [options, setOptions] = useState(EMPTY_SETTINGS_OPTIONS)
+        const [reload, setReload] = useState(0)
+        const [writeState, setWriteState] = useState({ busy: false, note: '', error: '' })
+        const [confirming, setConfirming] = useState(null)
+        const [ack, setAck] = useState(false)
+        const writeSeq = useRef(0)
+
+        useEffect(() => {
+          let live = true
+          setOptions(previous => ({ ...previous, status: 'loading', error: '' }))
+          fetch(SETTINGS_OPTIONS_URL, {
+            credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' },
+          }).then(async response => {
+            let body = null
+            try { body = await response.json() } catch { /* non-JSON error body */ }
+            if (!live) return
+            if (!response.ok || !body || body.ok !== true || !body.options) {
+              throw new Error(body && typeof body.error === 'string' ? body.error : `HTTP ${response.status}`)
+            }
+            setOptions({
+              status: 'ready',
+              modes: Array.isArray(body.options.modes) ? body.options.modes : [],
+              permissions: Array.isArray(body.options.permissions) ? body.options.permissions : [],
+              notes: Array.isArray(body.options.notes) ? body.options.notes : [],
+              error: '',
+            })
+          }).catch(error => {
+            if (live) setOptions({ ...EMPTY_SETTINGS_OPTIONS, status: 'error', error: messageOf(error) })
+          })
+          return () => { live = false }
+        }, [reload])
+
+        const prefs = normalizeSettings(snapshot && snapshot.value)
+        const state = snapshot ? snapshot.status : 'loading'
+        const writable = state === 'ready' && snapshot.writable === true
+        const busy = writeState.busy === true
+        const modes = options.modes
+        const permissions = options.permissions
+        const selectedMode = modes.find(mode => mode.id === prefs.modePreset)
+        const selectedPermission = permissions.find(option => option.value === prefs.permissionPreset)
+        const optionsLoading = options.status === 'loading'
+        const optionsError = options.status === 'error'
+        const modesUnavailable = modes.length === 0
+        const permissionsUnavailable = permissions.length === 0
+
+        const write = async (ops, note) => {
+          const seq = ++writeSeq.current
+          setWriteState({ busy: true, note: '', error: '' })
+          try {
+            let accepted = true
+            if (typeof form.mutate === 'function') {
+              accepted = await form.mutate(ops)
+            } else {
+              for (const op of ops) {
+                const one = await form.set(op.path[0], op.value)
+                if (one === false) { accepted = false; break }
+              }
+            }
+            if (seq !== writeSeq.current) return
+            if (accepted === false) setWriteState({ busy: false, note: '', error: t('settings.saveRefused') })
+            else setWriteState({ busy: false, note: note || t('settings.saved'), error: '' })
+          } catch (error) {
+            if (seq === writeSeq.current) {
+              setWriteState({ busy: false, note: '', error: t('settings.saveFailed', { message: messageOf(error) }) })
+            }
+          }
+        }
+
+        const chooseModePolicy = policy => {
+          if (busy || !writable) return
+          if (policy !== 'fixed') {
+            void write([{ op: 'set', path: ['modePolicy'], value: policy }])
+            return
+          }
+          if (modes.length === 0) return
+          const preset = modes.some(mode => mode.id === prefs.modePreset)
+            ? prefs.modePreset
+            : (modes.some(mode => mode.id === 'standard') ? 'standard' : modes[0].id)
+          void write([
+            { op: 'set', path: ['modePolicy'], value: 'fixed' },
+            { op: 'set', path: ['modePreset'], value: preset },
+          ])
+        }
+
+        const chooseModePreset = id => {
+          if (busy || !writable || !id) return
+          void write([
+            { op: 'set', path: ['modePolicy'], value: 'fixed' },
+            { op: 'set', path: ['modePreset'], value: id },
+          ])
+        }
+
+        const choosePermissionPolicy = policy => {
+          if (busy || !writable) return
+          setConfirming(null)
+          setAck(false)
+          if (policy !== 'fixed') {
+            void write([{ op: 'set', path: ['permissionPolicy'], value: 'inherit' }])
+            return
+          }
+          if (permissions.length === 0) return
+          // Entering "fixed" never selects a dangerous preset silently. A
+          // non-dangerous saved choice is kept; otherwise prefer workspace-write.
+          const safe = option => option && !DANGEROUS_PERMISSIONS.has(option.value)
+          const saved = safe(permissions.find(option => option.value === prefs.permissionPreset))
+          const picked = saved
+            || permissions.find(option => option.value === 'workspace-write')
+            || permissions.find(safe)
+          if (!picked) return
+          void write([
+            { op: 'set', path: ['permissionPolicy'], value: 'fixed' },
+            { op: 'set', path: ['permissionPreset'], value: picked.value },
+          ])
+        }
+
+        const requestPermissionPreset = value => {
+          if (busy || !writable || !value) return
+          if (DANGEROUS_PERMISSIONS.has(value)) {
+            setAck(false)
+            setConfirming({ value })
+            return
+          }
+          setConfirming(null)
+          setAck(false)
+          void write([
+            { op: 'set', path: ['permissionPolicy'], value: 'fixed' },
+            { op: 'set', path: ['permissionPreset'], value },
+          ])
+        }
+
+        const cancelConfirm = () => {
+          setConfirming(null)
+          setAck(false)
+        }
+
+        const confirmDangerous = () => {
+          if (!confirming || !ack || busy || !writable) return
+          const value = confirming.value
+          setConfirming(null)
+          setAck(false)
+          void write([
+            { op: 'set', path: ['permissionPolicy'], value: 'fixed' },
+            { op: 'set', path: ['permissionPreset'], value },
+          ])
+        }
+
+        const chooseDocsPolicy = policy => {
+          if (busy || !writable) return
+          void write([{ op: 'set', path: ['docsPolicy'], value: policy }])
+        }
+
+        const retryOptions = () => {
+          setOptions(previous => ({ ...previous, status: 'loading', error: '' }))
+          setReload(value => value + 1)
+        }
+
+        const title = h('h2', { className: 'hc-title' }, t('settings.title'))
+        const intro = h('p', { className: 'hc-intro' }, t('settings.intro'))
+
+        if (state === 'loading') {
+          return h('div', { className: 'hc-settings', 'data-handoff-cn-settings': 'loading' },
+            title, h('p', { className: 'hc-status', role: 'status' }, t('settings.loading')))
+        }
+        if (state === 'unavailable') {
+          return h('div', { className: 'hc-settings', 'data-handoff-cn-settings': 'unavailable' },
+            title, h('p', { className: 'hc-status hc-status-error', role: 'alert' }, t('settings.unavailable')))
+        }
+
+        const disabled = !writable || busy
+        const optionRow = (name, value, checked, onChange, labelKey, descKey, extraDisabled) => h('label', { key: `${name}-${value}`, className: 'hc-option' },
+          h('input', {
+            type: 'radio', name,
+            checked,
+            disabled: disabled || Boolean(extraDisabled),
+            onChange: () => { onChange() },
+          }),
+          h('span', { className: 'hc-option-text' },
+            h('span', { className: 'hc-option-label' }, t(labelKey)),
+            h('span', { className: 'hc-option-desc' }, t(descKey))))
+
+        // ---- mode ---------------------------------------------------------
+        const modeChildren = [
+          optionRow('hc-mode-policy', 'ask', prefs.modePolicy === 'ask', () => chooseModePolicy('ask'), 'settings.mode.ask', 'settings.mode.ask.desc'),
+          optionRow('hc-mode-policy', 'inherit', prefs.modePolicy === 'inherit', () => chooseModePolicy('inherit'), 'settings.mode.inherit', 'settings.mode.inherit.desc'),
+          optionRow('hc-mode-policy', 'fixed', prefs.modePolicy === 'fixed', () => chooseModePolicy('fixed'), 'settings.mode.fixed', 'settings.mode.fixed.desc', modesUnavailable),
+        ]
+        if (options.status === 'error' || (options.status === 'ready' && options.notes.includes('modes'))) {
+          modeChildren.push(h('p', { key: 'mode-options-note', className: 'hc-status hc-status-warn' }, t('settings.mode.unavailable')))
+        }
+        if (prefs.modePolicy === 'fixed') {
+          modeChildren.push(h('div', { key: 'mode-subselect', className: 'hc-subselect' },
+            h('select', {
+              className: 'hc-select', 'aria-label': t('settings.mode.select'),
+              value: selectedMode ? prefs.modePreset : '',
+              disabled: disabled || modesUnavailable || options.status !== 'ready',
+              onChange: event => chooseModePreset(event.target.value),
+            },
+            selectedMode
+              ? null
+              : h('option', { value: '', disabled: true },
+                options.status === 'ready' && modes.length > 0
+                  ? t('settings.mode.missing', { name: prefs.modePreset || '—' })
+                  : t('settings.mode.unavailable')),
+            modes.map(mode => h('option', { key: mode.id, value: mode.id }, mode.label || mode.name || mode.id))),
+            selectedMode && selectedMode.description
+              ? h('span', { className: 'hc-option-desc' }, selectedMode.description)
+              : null))
+        }
+
+        // ---- permission ---------------------------------------------------
+        const permissionChildren = [
+          optionRow('hc-permission-policy', 'inherit', prefs.permissionPolicy === 'inherit', () => choosePermissionPolicy('inherit'), 'settings.permission.inherit', 'settings.permission.inherit.desc'),
+          optionRow('hc-permission-policy', 'fixed', prefs.permissionPolicy === 'fixed', () => choosePermissionPolicy('fixed'), 'settings.permission.fixed', 'settings.permission.fixed.desc', permissionsUnavailable),
+        ]
+        if (options.status === 'error' || (options.status === 'ready' && options.notes.includes('permissions'))) {
+          permissionChildren.push(h('p', { key: 'permission-options-note', className: 'hc-status hc-status-warn' }, t('settings.permission.unavailable')))
+        }
+        if (prefs.permissionPolicy === 'fixed') {
+          const isAuto = prefs.permissionPreset === 'auto'
+          const detail = permissionDetail(t, prefs.permissionPreset, selectedPermission)
+          permissionChildren.push(h('div', { key: 'permission-subselect', className: 'hc-subselect' },
+            h('select', {
+              className: 'hc-select', 'aria-label': t('settings.permission.select'),
+              value: selectedPermission ? prefs.permissionPreset : '',
+              disabled: disabled || permissionsUnavailable || options.status !== 'ready',
+              onChange: event => requestPermissionPreset(event.target.value),
+            },
+            selectedPermission ? null : h('option', { value: '', disabled: true },
+              t('settings.permission.customMissing', { name: prefs.permissionPreset || '—' })),
+            permissions.map(option => h('option', { key: option.value, value: option.value },
+              `${permissionTitle(t, option.value, option.name)}${option.value === 'auto' ? ' (EXP)' : ''}`))),
+            detail ? h('span', { className: 'hc-option-desc' }, detail) : null))
+          if (confirming) {
+            const isAutoConfirm = confirming.value === 'auto'
+            permissionChildren.push(h('div', {
+              key: 'permission-confirm', className: 'hc-confirm', role: 'group',
+              'aria-label': t(isAutoConfirm ? 'settings.confirm.autoTitle' : 'settings.confirm.fullTitle'),
+            },
+            h('h4', { className: 'hc-confirm-title' }, t(isAutoConfirm ? 'settings.confirm.autoTitle' : 'settings.confirm.fullTitle')),
+            h('p', { className: 'hc-confirm-desc' }, t(isAutoConfirm ? 'settings.confirm.autoDesc' : 'settings.confirm.fullDesc')),
+            h('label', { className: 'hc-confirm-check' },
+              h('input', { type: 'checkbox', checked: ack, onChange: event => setAck(event.target.checked === true) }),
+              h('span', null, t('settings.confirm.ack'))),
+            h('div', { className: 'hc-actions' },
+              h('button', { type: 'button', className: 'hc-button', onClick: cancelConfirm, disabled: busy }, t('settings.confirm.cancel')),
+              h('button', {
+                type: 'button', className: 'hc-button hc-button-primary',
+                disabled: !ack || busy || !writable, onClick: confirmDangerous,
+              }, t(isAutoConfirm ? 'settings.confirm.auto' : 'settings.confirm.full')))))
+          }
+        }
+
+        // ---- missing project documents -----------------------------------
+        const docsChildren = [
+          optionRow('hc-docs-policy', 'ask', prefs.docsPolicy === 'ask', () => chooseDocsPolicy('ask'), 'settings.docs.ask', 'settings.docs.ask.desc'),
+          optionRow('hc-docs-policy', 'init', prefs.docsPolicy === 'init', () => chooseDocsPolicy('init'), 'settings.docs.init', 'settings.docs.init.desc'),
+          optionRow('hc-docs-policy', 'proceed', prefs.docsPolicy === 'proceed', () => chooseDocsPolicy('proceed'), 'settings.docs.proceed', 'settings.docs.proceed.desc'),
+          optionRow('hc-docs-policy', 'cancel', prefs.docsPolicy === 'cancel', () => chooseDocsPolicy('cancel'), 'settings.docs.cancel', 'settings.docs.cancel.desc'),
+        ]
+
+        const group = (key, titleKey, hintKey, children) => h('section', { key, className: 'hc-group' },
+          h('h3', { className: 'hc-group-title' }, t(titleKey)),
+          h('div', { className: 'hc-card' }, children),
+          h('p', { className: 'hc-status' }, t(hintKey)))
+
+        const statusNodes = []
+        if (!writable) statusNodes.push(h('p', { key: 'readonly', className: 'hc-status hc-status-warn', role: 'status' }, t('settings.notWritable')))
+        if (options.status === 'error') {
+          statusNodes.push(h('div', { key: 'options-error' },
+            h('p', { className: 'hc-status hc-status-error', role: 'alert' }, t('settings.optionsFailed', { message: options.error })),
+            h('button', { type: 'button', className: 'hc-button', onClick: retryOptions }, t('settings.retry'))))
+        }
+        if (busy) statusNodes.push(h('p', { key: 'saving', className: 'hc-status', role: 'status' }, t('settings.saving')))
+        else if (writeState.error) statusNodes.push(h('p', { key: 'write-error', className: 'hc-status hc-status-error', role: 'alert' }, writeState.error))
+        else if (writeState.note) statusNodes.push(h('p', { key: 'saved', className: 'hc-status hc-status-ok', role: 'status' }, writeState.note))
+
+        return h('div', { className: 'hc-settings', 'data-handoff-cn-settings': 'ready' },
+          title, intro, ...statusNodes,
+          group('mode', 'settings.mode.title', 'settings.mode.hint', modeChildren),
+          group('permission', 'settings.permission.title', 'settings.permission.hint', permissionChildren),
+          group('docs', 'settings.docs.title', 'settings.docs.hint', docsChildren))
+      }
+    }
+
     return {
       inject: ['slots', 'sessions', 'locale', 'uiWorkspace', 'contextMenus', 'workspaces'],
       __testing: {
         limitsFor, buildWorkGroupModel, filterFolderModel, createNativeActions, statusOf, relativeTimeLabel, currentRowSessionId,
         createViewModeStore, loadCollapsed, saveCollapsed, splitContinuationTitle, DICTS,
+        normalizeSettings, permissionTitle, permissionDetail, makeSettingsPage, SETTINGS_DEFAULTS,
       },
       apply(ctx) {
         const viewMode = createViewModeStore()
@@ -1517,6 +2004,40 @@ window.__ModuleLoader__.load({
         }
         ctx.effect(() => ctx.locale.register(NS, DICTS), 'handoff-cn: work-group dictionaries')
         ctx.effect(() => installStyles(), 'handoff-cn: work-group styles')
+
+        // Settings → 会话交接. Optional on configForms: without the Settings
+        // domain the rest of the plugin still works. The namespace is this
+        // plugin row's Config, so DSH persists and projects it natively.
+        if (typeof ctx.inject === 'function') {
+          ctx.effect(() => {
+            let fiber
+            try {
+              fiber = ctx.inject(['configForms', 'slots'], (child) => {
+                const forms = typeof child.get === 'function' ? child.get('configForms') : child.configForms
+                const slots = typeof child.get === 'function' ? child.get('slots') : child.slots
+                if (!forms || typeof forms.get !== 'function' || !slots) return
+                const form = forms.get(SETTINGS_NAMESPACE)
+                if (!form) return
+                const Page = makeSettingsPage(form)
+                const registerPage = () => slots.inject('settings.section', () => slots.register({
+                  name: 'settings.section',
+                  id: 'handoff-cn',
+                  order: 30,
+                  locale: NS,
+                  label: () => labelText('settings.nav'),
+                }, Page))
+                if (typeof child.effect === 'function') child.effect(registerPage, 'handoff-cn: settings page')
+                else registerPage()
+              })
+            } catch (error) {
+              console.error('[handoff-cn] settings page did not register:', error)
+              return () => {}
+            }
+            return () => {
+              try { fiber && typeof fiber.dispose === 'function' && fiber.dispose() } catch { /* already disposed */ }
+            }
+          }, 'handoff-cn: settings page wiring')
+        }
 
         const runHandoff = sessionId => ctx.sessions.using(sessionId, { source: 'handoff-cn' }, async reference => {
           const result = await reference.binding.session.command('/handoff')
